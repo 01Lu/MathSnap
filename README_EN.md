@@ -12,7 +12,7 @@ Select an equation in a paper, then press **Ctrl + V** in an open MathType equat
 
 ## Quick start
 
-1. Download the ZIP labeled **便携版** from [Releases](https://github.com/01Lu/MathSnap/releases/latest). Extract it before running `MathSnap.exe`. Alternatively, choose the installer labeled **安装程序**. GitHub’s Source code archives require compilation.
+1. Download the ZIP labeled **Portable** from [Releases](https://github.com/01Lu/MathSnap/releases/latest). Extract it before running `MathSnap.exe`. Alternatively, choose the installer labeled **Setup**. GitHub’s Source code archives require compilation.
 2. Open Settings → Environment check (软件设置 → 环境检测). Copy a built-in example and edit the denominator in MathType. This works offline.
 3. Configure your own vision provider under 模型管理. Use the shortcut displayed on the home screen and select one equation.
 

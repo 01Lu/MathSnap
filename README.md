@@ -12,7 +12,7 @@
 
 ## 第一次使用
 
-1. 从 [Releases](https://github.com/01Lu/MathSnap/releases/latest) 下载带「便携版」的 ZIP，完整解压后运行 `MathSnap.exe`，或选择安装程序。GitHub 自动生成的 Source code 压缩包需要编译。
+1. 从 [Releases](https://github.com/01Lu/MathSnap/releases/latest) 下载带「Portable」的 ZIP，完整解压后运行 `MathSnap.exe`，或选择安装程序。GitHub 自动生成的 Source code 压缩包需要编译。
 2. 打开「软件设置 → 环境检测」，复制内置测试公式，在 MathType 中试着修改分母。这个步骤无需联网。
 3. 在「模型管理」配置自己的视觉模型，再用首页显示的快捷键截图。请只截取一条公式。
 

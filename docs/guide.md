@@ -2,7 +2,7 @@
 
 ## 安装
 
-在 [发行页](https://github.com/01Lu/MathSnap/releases/latest) 下载便携 ZIP 或安装程序，选择有写入权限的目录。也可下载 SHA256.txt，使用 PowerShell 的 `Get-FileHash -Algorithm SHA256 -LiteralPath '.\MathSnap-v1.0-便携版.zip'` 与对应文件的摘要比对。程序未签名。安装器在所选父目录下新建 MathSnap，拒绝覆盖已有目录。升级前退出并备份，保留 Data、Backup 和截图。
+在 [发行页](https://github.com/01Lu/MathSnap/releases/latest) 下载便携 ZIP 或安装程序，选择有写入权限的目录。也可下载 SHA256.txt，使用 PowerShell 的 `Get-FileHash -Algorithm SHA256 -LiteralPath '.\MathSnap-v1.0-Portable.zip'` 与对应文件的摘要比对。程序未签名。安装器在所选父目录下新建 MathSnap，拒绝覆盖已有目录。升级前退出并备份，保留 Data、Backup 和截图。
 
 ## 识别
 
