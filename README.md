@@ -1,6 +1,6 @@
 ![MathSnap](docs/images/banner.svg)
 
-<p align="center"><b>Windows x64　 ·　 v1.0.0　 ·　 C# / WPF　 ·　 Source available</b></p>
+<p align="center"><b>Windows x64　 ·　 v1.1.1　 ·　 C# / WPF　 ·　 Source available</b></p>
 
 **简体中文** · [English](README_EN.md)　｜　[下载最新版](https://github.com/01Lu/MathSnap/releases/latest)　｜　[使用指南](docs/guide.md)　｜　[反馈与商业授权](https://github.com/01Lu/MathSnap/issues)
 
@@ -9,6 +9,9 @@
 读论文时遇到想引用的公式，按快捷键框选，识别后切到 MathType 编辑窗口按 **Ctrl + V**。也可以复制 LaTeX 或 Markdown，在粘贴前对照原图逐个检查符号。
 
 ![主界面，使用合成样本](docs/images/home.png)
+
+
+框选后可移动或拖动八个控制点，确认或按 Enter 才提交，Esc 取消。改进了中文分段、上下标和粗体粘贴。校对时可选中符号加粗。分段大括号显示异常时，在「软件设置 → 环境检测」选择样本 51，切换分段括号 A/B 后重新复制。
 
 ## 第一次使用
 

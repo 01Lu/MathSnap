@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Windows;
@@ -72,6 +72,26 @@ namespace MathSnap
             return null;
         }
 
+        internal void CaseChecks(Action<bool,string> check)
+        {
+            var previous=settings;
+            settings=new Preferences{History=false,Usage=false};
+            benchIndex=50;SettingsPage(4);Window.UpdateLayout();
+            Tests.Render(this,Path.Combine(Program.Root,"cases-calibration.png"));
+            ControlNamed<Button>(body,"复制测试公式").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            check(TestBuffer.GetText().Contains("<mfenced"),"copy sample 51 through UI, layout A");
+            var picker=ControlNamed<ComboBox>(body,"分段括号");
+            picker.SelectedIndex=1;Window.UpdateLayout();
+            string issue;
+            var stored=Preferences.Load(preferencesPath,out issue);
+            check(issue=="" && stored.PairedCases && !stored.History && !stored.Usage,"saved alternate keeps privacy settings");
+            ControlNamed<Button>(body,"复制测试公式").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            check(TestBuffer.GetText().Contains("minsize=\"4em\"") && TestBuffer.GetText()==stored.Wrap(Bench.All[50].Tex),"copy sample 51 through UI, layout B");
+            benchIndex=51;SettingsPage(4);Window.UpdateLayout();
+            ControlNamed<Button>(body,"复制测试公式").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            check(ControlNamed<ComboBox>(body,"分段括号")==null && TestBuffer.GetText()=="$E_{p}(k)$","sample 52 unchanged after alternate saved");
+            benchIndex=0;settings=previous;settings.Save(preferencesPath);
+        }
         internal void ControlsCheck(Action<bool,string> check)
         {
             settings=new Preferences();
@@ -91,6 +111,9 @@ namespace MathSnap
             OpenSample();Window.UpdateLayout();
             check(current.Origin=="本地示例" && recent.Count==count && usage.Snapshot().Days.Sum(x=>x.Calls)==originalCalls,"offline sample opens without adding history");
             var text=GetField(Window,"LaTeX 源码");
+            text.Text="F_{q}";text.Select(0,1);
+            ControlNamed<Button>(body,"选中要加粗").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            check(current.Latex==@"\boldsymbol{F}_{q}" && usage.Snapshot().Days.Sum(x=>x.Calls)==originalCalls,"apply bold to selection only without sending");
             text.Text=@"\sqrt{a^2+b^2}";CopySelected(current);
             check(TestBuffer.GetText()==@"$\sqrt{a^2+b^2}$","manual copy uses new format and edited source");
             ControlNamed<Button>(body,"添加到收藏").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));

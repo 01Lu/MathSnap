@@ -12,7 +12,8 @@ namespace MathSnap
     {
         int benchIndex;
         string testedPayload="";
-        static readonly string[] Modes={"标准 TeX","美元符号  $…$",@"行间公式  \[…\]","自定义前后缀"};
+        int testedMode=-1,testedIndex=-1;
+        static readonly string[] Modes={"智能兼容","美元符号  $…$",@"行间公式  \[…\]","自定义前后缀","标准 TeX","MathML 结构化"};
         void OpenCalibration()
         {
             Go(3);settingsTab=4;Draw();
@@ -59,18 +60,18 @@ namespace MathSnap
             picker.Margin=new Thickness(0,10,0,10);body.Children.Add(picker);
             var item=Bench.All[benchIndex];
             body.Children.Add(SamplePicture(item.Picture(),"对照公式"));
-            var choice=Choice("粘贴模式",Modes,settings.PasteMode,i=>ChangeSetting(p=>p.PasteMode=i),163);
+            var choice=Choice("粘贴模式",Modes,settings.ActivePasteMode,i=>ChangeSetting(p=>p.ActivePasteMode=i),163);
             var line=Pair(Row(Text("粘贴模式",14,Ink,true),Space(12),choice),
                 Btn("复制测试公式",delegate{
                     try{
                         string outgoing=settings.Wrap(Prepare(item.Tex));
-                        WriteText(outgoing);
-                        testedPayload=outgoing;
+                        WriteText(outgoing,true);
+                        testedPayload=outgoing;testedMode=settings.ActivePasteMode;testedIndex=benchIndex;
                         Notice("已复制，请在 MathType 中粘贴并试着编辑。");
                     }catch(Exception){Notice("复制失败，请检查剪贴板。",true);}
                 },"\uE8C8","primary"));
             line.Margin=new Thickness(0,12,0,9);body.Children.Add(line);
-            if(settings.PasteMode==3)
+            if(settings.ActivePasteMode==3)
             {
                 var a=Input(settings.Prefix,32);var b=Input(settings.Suffix,32);
                 a.Width=b.Width=100;
@@ -83,19 +84,35 @@ namespace MathSnap
                     }));
                 edit.Margin=new Thickness(0,0,0,10);body.Children.Add(edit);
             }
-            var code=Text(settings.Wrap(Prepare(item.Tex)),13,Blue);
+            var samplePayload=settings.Wrap(Prepare(item.Tex));
+            bool cases=MathTransfer.IsMathML(samplePayload) && (item.Tex.Contains(@"\begin{cases}")||item.Tex.Contains(@"\left\{"));
+            if(cases){
+                var style=Choice("分段括号",new[]{"A · 整体大括号","B · 配对大括号"},settings.PairedCases?1:0,i=>{
+                    if((i==1)==settings.PairedCases)return;
+                    ChangeSetting(p=>{
+                        p.PairedCases=i==1;
+                        if(p.VerifiedSample>=0 && p.VerifiedSample<Bench.All.Length &&
+                           Bench.All[p.VerifiedSample].Tex.Contains(@"\begin{cases}"))p.VerifiedMode=-1;
+                    });
+                    testedPayload="";
+                },163);
+                var line2=Row(Text("分段括号",14,Ink,true),Space(12),style);
+                line2.Margin=new Thickness(0,0,0,10);body.Children.Add(line2);
+            }
+            var code=Text(MathTransfer.IsMathML(samplePayload)?"MathML  ·  "+item.Tex:samplePayload,13,Blue);
             code.FontFamily=new FontFamily("Consolas");code.TextWrapping=TextWrapping.Wrap;
             code.Margin=new Thickness(0,0,0,11);body.Children.Add(code);
-            Info("请在已打开的 MathType 编辑窗口按 Ctrl + V，核对结构并尝试编辑。若显示源码，切换模式再试。所选模式用于后续所有 MathType 复制。");
+            Info(cases?"检查左括号是否覆盖所有行、两列是否对齐。若 A 的大括号偏小或缺失，请切换 B 并重新复制。选择自动保存。":
+                "在 MathType 编辑窗口按 Ctrl + V。智能兼容对中文和粗体优先用 MathML，简单上下标加 $。若显示源码，可改用其他模式。样本 51–53 用于检查中文、下标和粗体。");
             var version=Input(settings.EditorVersion,20);version.Width=70;
             var versionBox=PanelBox(version,7);versionBox.Padding=new Thickness(7,5,7,5);
             var marked=settings.Verified();
             var confirm=Btn("记录实测通过",delegate{
-                if(testedPayload!=settings.Wrap(Prepare(item.Tex))){Notice("先复制所选测试公式，并在 MathType 中实际粘贴。",true);return;}
+                if(testedMode!=settings.ActivePasteMode||testedIndex!=benchIndex||testedPayload!=settings.Wrap(Prepare(item.Tex))){Notice("先复制所选测试公式，并在 MathType 中实际粘贴。",true);return;}
                 var value=version.Text.Trim();
                 if(!System.Text.RegularExpressions.Regex.IsMatch(value,@"\A[0-9]+(\.[0-9]+)*\z")){Notice("请输入实际版本号，例如 7.4。",true);return;}
                 if(Ask("记录手动验证","已在 MathType "+value+" 粘贴此样本、核对排版并确认可以编辑？仅保留最近一次人工确认。"))
-                    ChangeSetting(p=>{p.VerifiedSample=benchIndex;p.VerifiedMode=p.PasteMode;p.EditorVersion=value;});
+                    ChangeSetting(p=>{p.VerifiedSample=benchIndex;p.VerifiedMode=p.ActivePasteMode;p.EditorVersion=value;});
             },null,"link");
             var status=Text(marked?"已人工确认 · "+Bench.All[settings.VerifiedSample].Name:"待人工确认",13,marked?"#127861":Grey);
             status.TextTrimming=TextTrimming.CharacterEllipsis;

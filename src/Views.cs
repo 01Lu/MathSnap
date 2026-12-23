@@ -151,7 +151,7 @@ namespace MathSnap
             bottom.Children.Add(divider);
             var dot=new Border{Width=7,Height=7,CornerRadius=new CornerRadius(4),Background=Paint(Blue)};
             quit.Padding=new Thickness(5,6,3,6);quit.Foreground=Paint("#344B71");
-            var section=Pair(Row(dot,Space(6),Text("v1.0   正式版",12,"#526B91")),quit);
+            var section=Pair(Row(dot,Space(6),Text("v1.1.1 正式版",12,"#526B91")),quit);
             section.Margin=new Thickness(3,0,0,0);bottom.Children.Add(section);
             UIElement extra=null;
             if(pending!=null)ProgressRow();
@@ -161,7 +161,7 @@ namespace MathSnap
                 case 1:case 2:extra=Btn("截图识别",delegate{RunAction(0);},Glyphs[0],"primary");Gallery(false);break;
                 case 3:extra=settingsTab==1?(UIElement)Btn("恢复默认",delegate{StopRecord();draft=Hotkeys.Defaults;Draw();Notice("点击「保存快捷键」后生效。");}):Pill("自动保存");SettingsView();break;
                 case 7:extra=Btn("统计设置",delegate{Go(3);settingsTab=2;Draw();},Glyphs[3],"flat");Stats();break;
-                case 4:extra=Pill("MathSnap 1.0 正式版");Help();break;
+                case 4:extra=Pill("MathSnap 1.1.1 正式版");Help();break;
                 case 6:extra=Btn("添加模型",delegate{EditProfile(-1);},"\uE710","primary");Models();break;
                 case 5:extra=Btn("返回",delegate{Go(returnPage);}, "\uE72B","flat");FormulaView(current);break;
             }
@@ -278,7 +278,7 @@ namespace MathSnap
             var stack=Group();
             string[] names={"如何截取公式","如何取消","如何预览和保存","如何管理图片","如何在后台使用"};
             string[] details={
-              "按 "+hotkeys.Keys[0]+" 或点击「截图识别」，拖动鼠标框选单条公式。默认输出为 MathType。看到复制成功提示后，在 MathType 7 编辑窗口按 Ctrl + V。",
+              "按 "+hotkeys.Keys[0]+" 或点击「截图识别」，拖动框选后可移动或拉伸边框，点击确认或按 Enter 开始。默认输出为 MathType。看到复制成功提示后，在 MathType 7 编辑窗口按 Ctrl + V。",
               "按 Esc 或单击鼠标右键即可取消，原剪贴板内容保持不变。小于 4 × 4 像素的选区需要重新框选。",
               "按 "+hotkeys.Keys[1]+" 识别后校对，按 "+hotkeys.Keys[2]+" 识别剪贴板图片，按 "+hotkeys.Keys[3]+" 查看最近结果。编辑框中按 Ctrl + Enter 按默认格式复制。",
               "历史记录在本机加密保存，最多 100 条，像素占用约 256 MB，优先保留收藏。可在软件设置中关闭或清空。重要图片请另存 PNG。",

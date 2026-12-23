@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace MathSnap
@@ -20,6 +20,8 @@ namespace MathSnap
                 {@"\begin{equation*} x^2+y^2=1 \tag{1}\end{equation*}","x^2+y^2=1"},
                 {@"\(x_{i+1}=\sqrt[3]{x_i}\)",@"x_{i+1}=\sqrt[3]{x_i}"},
                 {@"\sum_{k=1}^n k=\frac{n(n+1)}{2}",@"\sum_{k=1}^n k=\frac{n(n+1)}{2}"},
+                {"𝐅+𝑭+F",@"\mathbf{F}+\boldsymbol{F}+F"},
+                {@"f=\begin{cases}x&中文\\[3pt]0&\text{其他}\end{cases}",@"f=\begin{cases}x&\text{中文}\\0&\text{其他}\end{cases}"},
                 {matrix,matrix},{cases,cases},{integral,integral},{motion,motion},{partial,partial},
                 {"x","x"},{"x^2","x^2"},{@"\alpha",@"\alpha"},{"λ","λ"},
                 {@"x\in[0,1)",@"x\in[0,1)"},{@"a+\text{常数}",@"a+\text{常数}"},

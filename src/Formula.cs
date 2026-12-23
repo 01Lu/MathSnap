@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 
@@ -17,7 +17,7 @@ namespace MathSnap
         static readonly HashSet<string> TextCommands = Words(
             "text textrm textbf textit operatorname mbox mathrm mathsf mathit mathtt mathbf mathcal mathbb mathfrak mathscr");
         static readonly HashSet<string> OneArg = Words(
-            "sqrt bar hat widehat tilde widetilde dot ddot dddot vec acute grave check breve mathring underline overline overbrace underbrace overrightarrow overleftarrow overleftrightarrow boldsymbol pmb boxed phantom cancel");
+            "sqrt bar hat widehat tilde widetilde dot ddot dddot vec acute grave check breve mathring underline overline overbrace underbrace overrightarrow overleftarrow overleftrightarrow boldsymbol bm pmb boxed phantom cancel");
         static readonly HashSet<string> TwoArgs = Words("frac binom overset underset stackrel");
         static readonly HashSet<string> Controls = Words(@"
             alpha beta gamma delta epsilon varepsilon zeta eta theta vartheta iota kappa varkappa lambda mu nu xi omicron pi varpi rho varrho sigma varsigma tau upsilon phi varphi chi psi omega
@@ -46,6 +46,18 @@ namespace MathSnap
             {"(",")"},{"[","]"},{@"\{",@"\}"},{@"\lbrace",@"\rbrace"},{@"\langle",@"\rangle"},
             {@"\lfloor",@"\rfloor"},{@"\lceil",@"\rceil"},{@"\lvert",@"\rvert"},{@"\lVert",@"\rVert"}
         };
+
+        // Some models use Unicode mathematical alphabets instead of TeX commands.
+        // Change only the mathematical bold alphabets, never infer weight from case.
+        static string DecodeWeight(Match m)
+        {
+            int cp=char.ConvertToUtf32(m.Value,0);
+            bool upright=(cp>=0x1D400&&cp<=0x1D433)||(cp>=0x1D6A8&&cp<=0x1D6E1)||(cp>=0x1D7CE&&cp<=0x1D7D7);
+            bool italic=(cp>=0x1D468&&cp<=0x1D49B)||(cp>=0x1D71C&&cp<=0x1D755);
+            if(!upright&&!italic)return m.Value;
+            var plain=m.Value.Normalize(System.Text.NormalizationForm.FormKC);
+            return (upright?@"\mathbf{":@"\boldsymbol{")+plain+"}";
+        }
 
         // Remove only presentation wrappers, leaving the source available for correction.
         internal static string Clean(string raw)
@@ -119,6 +131,14 @@ namespace MathSnap
             s=Regex.Replace(s,@"^\\(?:displaystyle|textstyle)(?![a-zA-Z])\s*","");
             s=Regex.Replace(s,@"\\[dt](frac|binom)(?![a-zA-Z])",@"\$1");
             s=Regex.Replace(s,@"(?:\\(?:label|tag\*?)\s*\{[^{}\\\r\n]{1,64}\}\s*)+$","");
+            if(s.IndexOf('\uD835')>=0)s=Regex.Replace(s,@"\uD835[\uDC00-\uDFFF]",DecodeWeight);
+            // Accept bare labels only in a separate, otherwise plain Chinese table cell.
+            if(Regex.IsMatch(s,@"\\begin\s*\{(?:cases|array)\}")){
+                // Drop only typed row-spacing directives, never a mathematical interval.
+                s=Regex.Replace(s,@"(\\\\)\s*\[\s*[+-]?(?:\d{1,3}(?:\.\d{1,3})?|\.\d{1,3})(?:pt|em|ex|mm|cm)\s*\]","$1");
+                s=Regex.Replace(s,@"(&\s*)([\u3400-\u9fff][\u3400-\u9fff，。；、：,.; ]{0,119})(?=\s*(?:\\\\|\\end\s*\{(?:cases|array)\}))",
+                    m=>m.Groups[1].Value+@"\text{"+m.Groups[2].Value.Trim()+"}");
+            }
             s=s.Trim().Replace('−','-');
             if(s.Length==0)throw Problem("未识别到公式");
             var stack=new Stack<string>();

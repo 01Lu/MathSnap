@@ -61,6 +61,9 @@ namespace MathSnap
             new Bench("48  热传导",@"\frac{\partial T}{\partial t}=\alpha\nabla^2T"),
             new Bench("49  动能",@"E_k=\frac{1}{2}mv^2"),
             new Bench("50  质能关系",@"E=mc^2"),
+            new Bench("51  中文分段与粗体",@"\boldsymbol{F}^{d}(k)=\begin{cases}\boldsymbol{F}_{0}^{d},&\text{设备启动准备阶段，}\\\boldsymbol{F}_{q}^{d},&\text{数据采集阶段，}\\\boldsymbol{F}_{q}^{d},&\text{实时数据处理阶段，}\\\boldsymbol{F}_{0}^{d},&\text{设备停机检查阶段。}\end{cases}"),
+            new Bench("52  短公式下标",@"E_{p}(k)"),
+            new Bench("53  粗细对比",@"F_{q}+\mathbf{F}_{q}+\boldsymbol{F}_{q}+\boldsymbol{\alpha}+\alpha"),
         };
         internal BitmapSource Picture()
         {

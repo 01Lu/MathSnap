@@ -62,7 +62,7 @@ namespace MathSnap
                 File.WriteAllBytes(Path.Combine(folder,id+".png"),ImageBytes(img));
                 File.WriteAllBytes(Path.Combine(folder,id+"-opt.png"),ImageBytes(prep));
                 string t=item.Tex;
-                string[] expected={t,"$"+t+"$",@"\["+t+@"\]",@"\("+t+@"\)"};
+                string[] expected={MathTransfer.Smart(t),"$"+t+"$",@"\["+t+@"\]",@"\("+t+@"\)"};
                 var row=new Shot(img,"fixture"){Latex=t};
                 for(int j=0;j<4;j++){
                     prefs.PasteMode=j;TestBuffer=null;
@@ -71,6 +71,7 @@ namespace MathSnap
                 }
                 index.AppendLine("|"+item.Name+"|[原图]("+id+".png)|[处理]("+id+"-opt.png)|"+((char)96)+t+((char)96)+"|待验收|");
             }
+            TransferChecks.Run(check);
             Console.WriteLine("Enhanced samples "+changed+" / "+Bench.All.Length);
             File.WriteAllText(Path.Combine(folder,"样本索引.md"),index.ToString(),Encoding.UTF8);
             string path=Path.Combine(folder,"check.json"),issue;
@@ -78,7 +79,10 @@ namespace MathSnap
             var loaded=Preferences.Load(path,out issue);
             check(issue=="" && !loaded.TrimWhite && loaded.Wrap("x")==@"\(x\)","persist compatibility and optimization preferences");
             check(loaded.Verified() && loaded.EditorVersion=="7.4","manual confirmation restored for selected mode");
-            loaded.PasteMode=2;
+            loaded.ActivePasteMode=5;loaded.Save(path);
+            loaded=Preferences.Load(path,out issue);
+            check(issue==""&&loaded.PasteMode==0&&loaded.ActivePasteMode==5&&loaded.Wrap("x").StartsWith("<math "),"structured mode survives restart with v1.0-safe settings");
+            loaded.ActivePasteMode=2;
             check(!loaded.Verified(),"other modes remain unverified");
             File.WriteAllText(path,"{\"Version\":1,\"Zoom\":125}");
             loaded=Preferences.Load(path,out issue);

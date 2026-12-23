@@ -1,6 +1,6 @@
 ![MathSnap](docs/images/banner.svg)
 
-<p align="center"><b>Windows x64　 ·　 v1.0.0　 ·　 C# / WPF　 ·　 Source available</b></p>
+<p align="center"><b>Windows x64　 ·　 v1.1.1　 ·　 C# / WPF　 ·　 Source available</b></p>
 
 [简体中文](README.md) · **English**　｜　[Download](https://github.com/01Lu/MathSnap/releases/latest) · [Guide](docs/guide.md#english) · [Issues & licensing](https://github.com/01Lu/MathSnap/issues)
 
@@ -9,6 +9,9 @@
 Select an equation in a paper, then press **Ctrl + V** in an open MathType equation editor to paste the recognized TeX. You can also review the result alongside the screenshot or copy LaTeX or Markdown. The desktop UI is in Simplified Chinese.
 
 ![Home with synthetic examples](docs/images/home.png)
+
+
+Move or resize the selection before confirming with Enter. Press Esc to cancel. Improved MathType paste for Chinese cases, subscripts and bold symbols. Select a symbol to apply bold in review. Try sample 51 in Environment Check to switch between two brace layouts.
 
 ## Quick start
 

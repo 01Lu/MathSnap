@@ -1,8 +1,16 @@
 # 安装、使用与常见问题 · [English](#english)
 
+## v1.1.1
+
+框选后可移动或拖动八个控制点，确认或按 Enter 才提交，Esc 取消。改进了中文分段、上下标和粗体粘贴。校对时可选中符号加粗。分段大括号显示异常时，在「软件设置 → 环境检测」选择样本 51，切换分段括号 A/B 后重新复制。
+
+Move or resize the selection before confirming with Enter. Press Esc to cancel. Improved MathType paste for Chinese cases, subscripts and bold symbols. Select a symbol to apply bold in review. Try sample 51 in Environment Check to switch between two brace layouts.
+
+
+
 ## 安装
 
-在 [发行页](https://github.com/01Lu/MathSnap/releases/latest) 下载便携 ZIP 或安装程序，选择有写入权限的目录。也可下载 SHA256.txt，使用 PowerShell 的 `Get-FileHash -Algorithm SHA256 -LiteralPath '.\MathSnap-v1.0-Portable.zip'` 与对应文件的摘要比对。程序未签名。安装器在所选父目录下新建 MathSnap，拒绝覆盖已有目录。升级前退出并备份，保留 Data、Backup 和截图。
+在 [发行页](https://github.com/01Lu/MathSnap/releases/latest) 下载便携 ZIP 或安装程序，选择有写入权限的目录。也可下载 SHA256.txt，使用 PowerShell 的 `Get-FileHash -Algorithm SHA256 -LiteralPath '.\MathSnap-v1.1.1-Portable.zip'` 与对应文件的摘要比对。程序未签名。安装器在所选父目录下新建 MathSnap，拒绝覆盖已有目录。升级前退出并备份，保留 Data、Backup 和截图。
 
 ## 识别
 

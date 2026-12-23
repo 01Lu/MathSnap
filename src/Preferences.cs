@@ -15,18 +15,27 @@ namespace MathSnap
     internal sealed class Preferences
     {
         public bool Enhance=true,TrimWhite=true,Enlarge=true,InvertDark=true,Contrast=true;
-        public int PasteMode=0,VerifiedSample=-1,VerifiedMode=-1;
+        // v1.0 accepts PasteMode 0..3 only. Store additional modes in a separate optional field.
+        public int PasteMode=0,ExtendedPasteMode=0,VerifiedSample=-1,VerifiedMode=-1;
+        [ScriptIgnore]
+        public int ActivePasteMode {
+            get {return PasteMode==0 && (ExtendedPasteMode==4||ExtendedPasteMode==5)?ExtendedPasteMode:PasteMode;}
+            set {PasteMode=value<4?value:0;ExtendedPasteMode=value<4?0:value;}
+        }
+        public bool PairedCases=false;
         public string EditorVersion="";
         public bool Verified()
         {
-            return VerifiedMode==PasteMode && VerifiedSample>=0 && VerifiedSample<Bench.All.Length;
+            return VerifiedMode==ActivePasteMode && VerifiedSample>=0 && VerifiedSample<Bench.All.Length;
         }
         public string Prefix="",Suffix="";
         public string Wrap(string tex)
         {
-            if(PasteMode==1)return "$"+tex+"$";
-            if(PasteMode==2)return @"\["+tex+@"\]";
-            if(PasteMode==3)return Prefix+tex+Suffix;
+            if(ActivePasteMode==0)return MathTransfer.Smart(tex,PairedCases);
+            if(ActivePasteMode==5)return MathPreview.MathML(tex,PairedCases);
+            if(ActivePasteMode==1)return "$"+tex+"$";
+            if(ActivePasteMode==2)return @"\["+tex+@"\]";
+            if(ActivePasteMode==3)return Prefix+tex+Suffix;
             return tex;
         }
         public int NoticeSeconds=5;
@@ -110,7 +119,7 @@ namespace MathSnap
         void CopySelected(Shot row)
         {
             try {
-                WriteText(OutputText(row.Latex,settings.Format));
+                WriteText(OutputText(row.Latex,settings.Format),settings.Format==0);
                 Notice(Copied(settings.Format));
             }catch(FormatException ex){Notice(ex.Message,true);}
             catch(Exception){Notice("剪贴板忙，请稍后重试。",true);}

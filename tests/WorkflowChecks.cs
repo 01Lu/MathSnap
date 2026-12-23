@@ -50,6 +50,8 @@ namespace MathSnap
                 var json=new JavaScriptSerializer();
                 var data=(IDictionary)json.DeserializeObject(Encoding.UTF8.GetString(bytes));
                 var content=(IList)((IDictionary)((IList)data["messages"])[0])["content"];
+                var prompt=(string)((IDictionary)content[0])["text"];
+                if(!prompt.Contains(@"\boldsymbol")||!prompt.Contains(@"\text{中文}"))throw new Exception("Missing style instructions");
                 string png=(string)((IDictionary)((IDictionary)content[1])["image_url"])["url"];
                 if((string)data["model"]!="vision-mock"||png!="data:image/png;base64,"+Convert.ToBase64String(expected))
                     throw new Exception("Not the expected cropped PNG or model ID.");
@@ -70,7 +72,7 @@ namespace MathSnap
                 var optimized=ImageBytes(ImagePrep.Apply(test,settings,CancellationToken.None));
                 string sample=@"\[x^{2}+y^{2}=\dfrac{50}{2}\]";
                 string manual=@"x=5\tag{3.2}",reviewOnly="a+b=c";
-                foreach(string answer in new[]{sample,"[UNCERTAIN]","x^2+y^2=25",manual,reviewOnly,"x=7","x=8","y=1","y=2","y=3","y=4"})
+                foreach(string answer in new[]{sample,Bench.All[50].Tex,Bench.All[51].Tex,Bench.All[52].Tex,"[UNCERTAIN]","x^2+y^2=25",manual,reviewOnly,"x=7","x=8","y=1","y=2","y=3","y=4"})
                 {
                     bool extra=answer=="x=7"||answer=="x=8";
                     bool dual=answer.StartsWith("y=")&&answer!="y=1";
@@ -126,6 +128,12 @@ namespace MathSnap
                                 }
                             }
                             if(dual){FlushEdit();history.Delete(item);}
+                        }
+                        else if(answer==Bench.All[50].Tex||answer==Bench.All[52].Tex){
+                            assert(item.Latex==answer && TestBuffer!=null && TestBuffer.GetDataPresent("MathML",false) && TestBuffer.GetText()==MathPreview.MathML(answer),"automatic structured copy retains original TeX");
+                        }
+                        else if(answer==Bench.All[51].Tex){
+                            assert(item.Latex==answer && TestBuffer!=null && TestBuffer.GetText()=="$E_{p}(k)$","automatic short script copy");
                         }
                         else if(answer==sample){
                             assert(TestBuffer!=null&&TestBuffer.GetText()==@"x^{2}+y^{2}=\frac{50}{2}","MathType TeX clipboard payload");

@@ -10,7 +10,7 @@ namespace MathSnap
 {
     // One frozen desktop bitmap, one borderless overlay. All crop coordinates are
     // in client pixels. The virtual desktop origin can be negative.
-    internal sealed class CaptureOverlay : Form
+    internal sealed partial class CaptureOverlay : Form
     {
         private const int MinimumEdge = 4;
         private const int WmDisplayChange = 0x007E;
@@ -151,9 +151,14 @@ namespace MathSnap
             if (e.Button == MouseButtons.Right) { CancelCapture(); return; }
             if (e.Button != MouseButtons.Left || dragging) return;
             anchor = pointer = e.Location;
+            pressed=ButtonAt(pointer);
+            if(pressed!=0){Invalidate(toolbar);return;}
+            startRect=selection;
+            handle=Hit(pointer);
             dragging = true;
             tooSmall = false;
-            selection = Rectangle.Empty;
+            if(handle==0)selection=Rectangle.Empty;
+            toolbar=Rectangle.Empty;
             if (Visible) Capture = true;
             Invalidate();
         }
@@ -163,7 +168,13 @@ namespace MathSnap
             if (finished || e.Location == pointer) return;
             Rectangle before=selection;
             pointer = e.Location;
-            if (dragging) selection = CropAt(pointer);
+            if(!dragging&&!selection.IsEmpty){
+                Cursor=CursorAt(pointer);
+                int hover=ButtonAt(pointer);
+                if(hover!=hovered){hovered=hover;Invalidate(toolbar);}
+                return;
+            }
+            if (dragging) selection = ResizeAt(pointer);
             Invalidate(Dirty(before,selection,lastTip,pointer,lastScale,dragging,ClientRectangle));
         }
 
@@ -180,10 +191,19 @@ namespace MathSnap
 
         protected override void OnMouseUp(MouseEventArgs e)
         {
-            if (finished || !dragging || e.Button != MouseButtons.Left) return;
+            if (finished || e.Button != MouseButtons.Left) return;
+            if(pressed!=0){
+                int button=pressed;
+                pressed=0;
+                if(ButtonAt(e.Location)==button){
+                    if(button==1)CancelCapture();else ConfirmCapture();
+                }else Invalidate(toolbar);
+                return;
+            }
+            if(!dragging)return;
             dragging = false;
             pointer = e.Location;
-            selection = CropAt(pointer);
+            selection = ResizeAt(pointer);
             if (Capture) Capture = false;
             if (selection.Width < MinimumEdge || selection.Height < MinimumEdge)
             {
@@ -192,6 +212,14 @@ namespace MathSnap
                 Invalidate();
                 return;
             }
+            PlaceToolbar();
+            Cursor=CursorAt(pointer);
+            Invalidate();
+        }
+
+        private void ConfirmCapture()
+        {
+            if(finished||dragging||selection.IsEmpty)return;
             try
             {
                 SelectionImage = frozen.Clone(selection, frozen.PixelFormat);
@@ -217,6 +245,7 @@ namespace MathSnap
 
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
+            if(keyData==Keys.Enter){ConfirmCapture();return true;}
             if ((keyData & Keys.KeyCode) != Keys.Escape) return base.ProcessCmdKey(ref msg, keyData);
             CancelCapture();
             return true;
@@ -264,9 +293,10 @@ namespace MathSnap
                     g.DrawRectangle(frame, selection);
                     frame.Width = scale;
                     int size = (int)Math.Round(8 * scale);
-                    foreach (int x in new[] { selection.Left, selection.Right })
-                    foreach (int y in new[] { selection.Top, selection.Bottom })
+                    foreach (int x in new[] { selection.Left, selection.Left+selection.Width/2, selection.Right })
+                    foreach (int y in new[] { selection.Top, selection.Top+selection.Height/2, selection.Bottom })
                     {
+                        if(x!=selection.Left&&x!=selection.Right&&y!=selection.Top&&y!=selection.Bottom)continue;
                         var grip = new Rectangle(x - size / 2, y - size / 2, size, size);
                         g.SmoothingMode=SmoothingMode.AntiAlias;
                         g.FillEllipse(Brushes.White, grip);
@@ -285,6 +315,11 @@ namespace MathSnap
             if(tipFont==null||lastScale!=scale){
                 if(tipFont!=null)tipFont.Dispose();
                 lastScale=scale;tipFont=new Font("Microsoft YaHei UI",13*scale,FontStyle.Regular,GraphicsUnit.Pixel);
+            }
+            if(!dragging&&!selection.IsEmpty){
+                lastTip=Rectangle.Empty;
+                DrawActions(g,scale);
+                return;
             }
             var font=tipFont;
             {

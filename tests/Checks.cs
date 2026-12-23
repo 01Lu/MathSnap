@@ -80,7 +80,45 @@ namespace MathSnap
                     before=after;
                 }
                 Assert(match,"32 simulated drag frames match full repaint at sampled pixels");
+                Mouse(overlay,"Up",705,386);
+                Call(overlay,"OnPaint",new Win.PaintEventArgs(g,bounds));
                 actual.Clone(new D.Rectangle(265,190,650,310),D.Imaging.PixelFormat.Format32bppRgb).Save(Path.Combine(Program.Root,"capture-preview.png"),D.Imaging.ImageFormat.Png);
+            }
+        }
+        static void AdjustChecks()
+        {
+            var bounds=new D.Rectangle(0,0,1000,600);
+            foreach(int x in new[]{200,350,500})foreach(int y in new[]{200,260,320})
+            using(var c=new CaptureOverlay(new D.Bitmap(1000,600),bounds)){
+                Mouse(c,"Down",200,200);Mouse(c,"Up",500,320);
+                Mouse(c,"Down",x,y);Mouse(c,"Move",x+12,y+7);Mouse(c,"Up",x+12,y+7);
+                bool move=x==350 && y==260;
+                var expected=D.Rectangle.FromLTRB(x==200||move?212:200,y==200||move?207:200,
+                    x==500||move?512:500,y==320||move?327:320);
+                Assert(c.SelectionBounds==expected && c.SelectionImage==null && c.DialogResult==Win.DialogResult.None,"edit grip "+x+","+y);
+                var bar=c.ActionBounds;
+                int bx=bar.Left+bar.Width*(move?1:3)/4,by=bar.Top+bar.Height/2;
+                Mouse(c,"Down",bx,by);Mouse(c,"Up",bx,by);
+                using(var img=c.SelectionImage){
+                    Assert(move?img==null&&c.DialogResult==Win.DialogResult.Cancel:
+                        img!=null&&img.Size==expected.Size&&c.DialogResult==Win.DialogResult.OK,"button result after adjustment");
+                }
+            }
+            using(var c=new CaptureOverlay(new D.Bitmap(1000,600),bounds)){
+                Mouse(c,"Down",150,120);Mouse(c,"Up",430,240);
+                Mouse(c,"Down",240,165);Mouse(c,"Up",-150,-120);
+                Assert(c.SelectionBounds==new D.Rectangle(0,0,280,120),"move clamps at desktop bounds");
+                Mouse(c,"Down",280,120);Mouse(c,"Up",-5,-5);
+                Assert(c.SelectionBounds.Size==new D.Size(4,4),"corner cannot invert or create empty crop");
+                Mouse(c,"Down",440,350);Mouse(c,"Up",550,400);
+                Assert(c.SelectionBounds==new D.Rectangle(440,350,110,50),"redraw outside");
+                Call(c,"ProcessCmdKey",new Win.Message(),Win.Keys.Escape);
+                Assert(c.DialogResult==Win.DialogResult.Cancel && c.SelectionImage==null,"escape after adjustment");
+            }
+            var screen=new D.Rectangle(480,0,520,600);
+            foreach(float scale in new[]{1f,1.5f,2f}){
+                var a=CaptureOverlay.ToolbarFor(new D.Rectangle(490,510,500,88),screen,scale);
+                Assert(screen.Contains(a)&&a.Bottom<510 && screen.Contains(CaptureOverlay.ToolbarFor(screen,screen,scale)),"toolbar edge "+scale);
             }
         }
         static BitmapSource Crops()
@@ -107,6 +145,7 @@ namespace MathSnap
                 dialog.Shown+=delegate{
                     dialog.BeginInvoke(new Action(delegate{
                         Mouse(dialog,"Down",10,20);Mouse(dialog,"Move",210,95);Mouse(dialog,"Up",210,95);
+                        Call(dialog,"ProcessCmdKey",new Win.Message(),Win.Keys.Enter);
                     }));
                 };
                 watchdog.Tick+=delegate{watchdog.Stop();dialog.DialogResult=Win.DialogResult.Cancel;};
@@ -132,6 +171,8 @@ namespace MathSnap
                     Assert(preview.GetPixel(5,5).B<240 && preview.GetPixel(187,85).B>245,"dimming mask outside selection only");
                 }
                 Mouse(c,"Up",10,20);
+                Assert(c.DialogResult==Win.DialogResult.None && c.SelectionImage==null,"mouse release waits for confirmation");
+                Call(c,"ProcessCmdKey",new Win.Message(),Win.Keys.Enter);
                 Assert(c.DialogResult==Win.DialogResult.OK,"reverse drag");
                 using(var crop=c.SelectionImage) {
                     Assert(crop.Width==200&&crop.Height==75&&crop.GetPixel(0,0).B==180,"exact color, no overlay");
@@ -156,6 +197,7 @@ namespace MathSnap
             using(var c=new CaptureOverlay(Sample(),bounds))
             {
                 Mouse(c,"Down",10,20);Mouse(c,"Up",239,119);
+                Call(c,"ProcessCmdKey",new Win.Message(),Win.Keys.Enter);
                 using(var crop=c.SelectionImage)
                 {
                     Assert(crop.Width==230&&crop.Height==100&&crop.GetPixel(229,99).ToArgb()==D.Color.LimeGreen.ToArgb(),"edge alignment");
@@ -258,7 +300,7 @@ namespace MathSnap
                 VisionChecks.Run(Assert);
                 var dirty=CaptureOverlay.Dirty(new D.Rectangle(600,400,200,100),new D.Rectangle(600,400,214,104),new D.Rectangle(820,520,100,31),new D.Point(814,504),1,true,new D.Rectangle(0,0,3840,2160));
                 Assert(dirty.Contains(600,400)&&dirty.Contains(919,550)&&dirty.Width*dirty.Height<3840*2160/10,"4K partial repaint covers old tooltip and new selection");
-                DragCheck();
+                DragCheck();AdjustChecks();
                 var test=Crops();
                 Formats(test,dir);
                 using(var ui=new Desktop())
@@ -295,6 +337,7 @@ namespace MathSnap
                     Render(ui,Path.Combine(Program.Root,"workspace.png"));ui.Window.Height=765;
                     ui.SettingsPage(3);Render(ui,Path.Combine(Program.Root,"optimize.png"));
                     ui.SettingsPage(4);Render(ui,Path.Combine(Program.Root,"calibration.png"));
+                    ui.CaseChecks(Assert);
                     ui.SettingsPage(1);Render(ui,Path.Combine(Program.Root,"bindings.png"));
                     ui.SettingsPage(2);Render(ui,Path.Combine(Program.Root,"privacy.png"));
                     ui.Design(keys,7,sample);

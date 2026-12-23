@@ -9,7 +9,7 @@ namespace MathSnap
 {
     // This preview uses only paths and text glyphs. There is no macro expansion,
     // browser, external resource lookup, or execution of the supplied TeX.
-    internal static class MathPreview
+    internal static partial class MathPreview
     {
         static readonly Brush Ink = new SolidColorBrush(Color.FromRgb(22, 39, 71));
         static readonly Typeface Face = new Typeface("Cambria Math, Cambria, Microsoft YaHei UI");
@@ -63,6 +63,7 @@ namespace MathSnap
         sealed class Box
         {
             public double Above, Below, Right;
+            public string Markup;
             public bool Limits, Large;
             public readonly List<Action<DrawingContext,double,double>> Draws = new List<Action<DrawingContext,double,double>>();
             public void Draw(DrawingContext dc,double x,double y)
@@ -99,6 +100,7 @@ namespace MathSnap
             var b=new Box{Right=width};
             b.Center(n,width,y-.16*em-n.Below);
             b.Center(d,width,y+.16*em+d.Above);
+            if(n.Markup!=null)b.Markup=(rule?"<mfrac>":"<mfrac linethickness=\"0\">")+n.Markup+d.Markup+"</mfrac>";
             if(rule)b.Stroke(0,y,width,y,.046*em);
             return b;
         }
@@ -107,6 +109,7 @@ namespace MathSnap
         {
             if(sup==null&&sub==null)return core;
             var b=new Box();
+            if(core.Markup!=null)b.Markup=ScriptXml(core,sup,sub,limits);
             if(limits)
             {
                 var w=Math.Max(core.Right,Math.Max(sub==null?0:sub.Right,sup==null?0:sup.Right));
@@ -133,6 +136,7 @@ namespace MathSnap
         static Box Root(Box arg,Box index,double em)
         {
             var b=new Box();
+            if(arg.Markup!=null)b.Markup=index==null?"<msqrt>"+arg.Markup+"</msqrt>":"<mroot>"+arg.Markup+index.Markup+"</mroot>";
             double h=Math.Max(arg.Above,.58*em)+.12*em, bottom=arg.Below+.07*em;
             double x=index==null?.03*em:Math.Max(.03*em,index.Right-.13*em);
             double w=x+.72*em;
@@ -226,11 +230,15 @@ namespace MathSnap
             });
             return b;
         }
-        static Box Fenced(string left,Box arg,string right,double em)
+        static Box Fenced(string left,Box arg,string right,double em,bool paired=false)
         {
             double h=Math.Max(1.02*em,2*Math.Max(arg.Above-em*Axis,arg.Below+em*Axis)+.18*em);
             if(h>4500)throw new FormatException("括号超出预览范围。");
             var b=new Box();
+            if(arg.Markup!=null){
+                if(left=="{" && right==".")b.Markup=LeftBraceGroup(arg.Markup,paired);
+                if(b.Markup==null)b.Markup="<mrow>"+FenceXml(left)+arg.Markup+FenceXml(right)+"</mrow>";
+            }
             if(left!="."&&left!="")b.At(Letter(left,em,false,h),0,0);
             b.At(arg,b.Right+(left=="."?0:.06*em),0);
             if(right!="."&&right!="")b.At(Letter(right,em,false,h),b.Right+.06*em,0);
@@ -239,6 +247,7 @@ namespace MathSnap
         static Box Decorate(string name,Box arg,double em)
         {
             var b=new Box();
+            if(arg.Markup!=null)b.Markup=AccentXml(name,arg.Markup);
             double width=Math.Max(.55*em,arg.Right+.06*em);
             b.Center(arg,width,0);
             double top=-arg.Above-.10*em,stroke=em*.048;
@@ -289,7 +298,8 @@ namespace MathSnap
             readonly string tex;
             int p,depth,nodes;
             string style="";
-            internal Reader(string source){tex=source;}
+            readonly bool export,paired;
+            internal Reader(string source,bool export=false,bool paired=false){tex=source;this.export=export;this.paired=paired;}
             static FormatException Invalid(){return new FormatException("当前语法暂不支持本地预览。");}
             void Enter()
             {
@@ -352,6 +362,7 @@ namespace MathSnap
             {
                 Enter();
                 var b=new Box();
+                var xml=export?new StringBuilder():null;
                 string last="",saved=style;
                 for(;;)
                 {
@@ -368,7 +379,9 @@ namespace MathSnap
                     if(Eat(@"\it")){style="mathit";continue;}
                     string kind;
                     Box core=Atom(em,out kind);
-                    if(kind=="space"){b.Right=Math.Max(0,b.Right+core.Right);continue;}
+                    if(kind=="space"){
+                        if(export)xml.Append("<mspace width=\"").Append((core.Right/em).ToString("0.###",CultureInfo.InvariantCulture)).Append("em\"/>");
+                        b.Right=Math.Max(0,b.Right+core.Right);continue;}
                     if(kind=="binary"&&(last==""||last=="binary"||last=="relation"||last=="open"||last=="punct"))kind="unary";
                     bool limits=core.Limits;
                     if(Eat(@"\limits"))limits=true;
@@ -383,6 +396,7 @@ namespace MathSnap
                             if(sup!=null)throw Invalid();
                             int primes=1;while(Eat("'"))primes++;
                             sup=Letter(new string('′',primes),Small(em));
+                            if(export)sup.Markup=TokenXml("mo",new string('′',primes));
                         }
                         else break;
                     }
@@ -393,10 +407,16 @@ namespace MathSnap
                         else if(last=="binary"||kind=="binary")gap=.17;
                         else if(last=="operator"||kind=="operator"||last=="punct")gap=.10;
                     }
-                    b.At(Scripts(core,sup,sub,em,limits),b.Right+em*gap,0);
+                    var item=Scripts(core,sup,sub,em,limits);
+                    if(export){
+                        if(item.Markup==null)throw Invalid();
+                        xml.Append(item.Markup);
+                    }
+                    b.At(item,b.Right+em*gap,0);
                     last=kind;
                 }
                 if(stop!=""&&stop!="cell"&&!Eat(stop))throw Invalid();
+                if(export)b.Markup="<mrow>"+xml+"</mrow>";
                 style=saved;depth--;
                 return b;
             }
@@ -434,7 +454,7 @@ namespace MathSnap
                 if(cmd=="left")
                 {
                     string l=Fence();Box content=Sequence(em,@"\right");
-                    return Fenced(l,content,Fence(),em);
+                    return Fenced(l,content,Fence(),em,paired);
                 }
                 if(cmd=="begin")return Matrix(Literal(),em);
                 if(cmd=="frac"||cmd=="binom")
@@ -453,14 +473,19 @@ namespace MathSnap
                     return Decorate(cmd,Argument(em),em);
                 if(Listed(cmd,"mathrm mathbf mathcal mathit mathsf mathtt mathbb mathscr mathfrak boldsymbol bm"))
                 {
-                    string before=style;style=cmd;
+                    string before=style;
+                    style=(cmd=="mathit" && before=="mathbf" || cmd=="mathbf" && before=="mathit")?"boldsymbol":cmd;
                     Box b=Argument(em);style=before;
                     return b;
                 }
                 if(Listed(cmd,"text mbox textbf textrm textit operatorname"))
                 {
                     if(cmd=="operatorname")kind="operator";
-                    return Letter(Literal(),em,cmd=="textbf");
+                    var literal=Literal();
+                    var label=Letter(literal,em,cmd=="textbf");
+                    if(export)label.Markup=TokenXml(cmd=="operatorname"?"mi":"mtext",literal,
+                        cmd=="textbf"?"bold":cmd=="textit"?"italic":"normal");
+                    return label;
                 }
                 if(Listed(cmd,"overset stackrel underset"))
                 {
@@ -476,12 +501,16 @@ namespace MathSnap
                 if(Listed(cmd,"big Big bigg Bigg bigl bigr Bigl Bigr biggl biggr Biggl Biggr"))
                 {
                     var extent=cmd.StartsWith("bigg")?1.95:cmd.StartsWith("Bigg")?2.35:cmd.StartsWith("Big")?1.65:1.3;
-                    return Letter(Fence(),em,false,em*extent);
+                    var delim=Fence();
+                    var sized=Letter(delim,em,false,em*extent);
+                    if(export)sized.Markup=FenceXml(delim);
+                    return sized;
                 }
                 if(Listed(cmd,"sin cos tan cot sec csc arcsin arccos arctan arccot sinh cosh tanh coth exp log ln lg mod bmod lim limsup liminf inf sup min max gcd arg det dim ker hom Pr deg"))
                 {
                     kind="operator";
                     Box fn=Letter(cmd=="bmod"?"mod":cmd=="limsup"?"lim sup":cmd=="liminf"?"lim inf":cmd,em);
+                    if(export)fn.Markup=TokenXml("mi",cmd=="bmod"?"mod":cmd=="limsup"?"lim sup":cmd=="liminf"?"lim inf":cmd,"normal");
                     fn.Limits=Listed(cmd,"lim limsup liminf min max inf sup");
                     return fn;
                 }
@@ -498,6 +527,7 @@ namespace MathSnap
                     kind="operator";
                     var op=Letter(s,(integral?1.7:1.35)*em);
                     var result=new Box{Large=integral,Limits=!integral};
+                    if(export)result.Markup=TokenXml("mo",s);
                     result.At(op,0,(op.Above-op.Below)/2-Axis*em);
                     return result;
                 }
@@ -507,8 +537,13 @@ namespace MathSnap
                 else if(")]}⌋⌉⟩".Contains(s))kind="close";
                 else if(",;:".Contains(s))kind="punct";
                 string glyph=Variable(s,style);
-                bool heavy=s==glyph&&(style=="mathbf"||style=="boldsymbol")&&char.IsLetter(s[0]);
-                return Letter(glyph,em,heavy);
+                bool heavy=s==glyph&&(style=="mathbf"||style=="boldsymbol"||style=="bm")&&char.IsLetterOrDigit(s[0]);
+                var token=Letter(glyph,em,heavy);
+                if(export){
+                    var tag=char.IsDigit(s,0)?"mn":char.IsLetter(s,0)?"mi":"mo";
+                    token.Markup=TokenXml(tag,s,Variant(style));
+                }
+                return token;
             }
             Box Matrix(string env,double em)
             {
@@ -560,8 +595,24 @@ namespace MathSnap
                     y+=bot[i]+(i<rows-1?.34:0)*em;
                 }
                 var centered=new Box();centered.At(b,0,-y*.5-em*Axis);
+                if(export){
+                    var xml=new StringBuilder("<mtable columnalign=\"");
+                    for(int j=0;j<cols;j++){
+                        bool aligned=env=="aligned"||env=="split";
+                        char align=columns.Length>j?columns[j]:env=="cases"?'l':aligned?(j%2==0?'r':'l'):'c';
+                        if(j>0)xml.Append(' ');
+                        xml.Append(align=='l'?"left":align=='r'?"right":"center");
+                    }
+                    xml.Append("\">");
+                    foreach(var row in cells){
+                        xml.Append("<mtr>");
+                        for(int j=0;j<cols;j++)xml.Append("<mtd>").Append(j<row.Count?row[j].Markup:"").Append("</mtd>");
+                        xml.Append("</mtr>");
+                    }
+                    centered.Markup=xml.Append("</mtable>").ToString();
+                }
                 string pair=env=="cases"?"{.":env=="bmatrix"?"[]":env=="pmatrix"?"()":env=="Bmatrix"?"{}":env=="vmatrix"?"||":env=="Vmatrix"?"‖‖":"";
-                return pair==""?centered:Fenced(pair[0].ToString(),centered,pair[1].ToString(),em);
+                return pair==""?centered:Fenced(pair[0].ToString(),centered,pair[1].ToString(),em,paired);
             }
         }
     }
