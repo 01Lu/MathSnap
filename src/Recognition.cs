@@ -114,12 +114,13 @@ namespace MathSnap
         static void WriteText(string s,bool mathType=false)
         {
             if(string.IsNullOrWhiteSpace(s))throw new FormatException("公式为空，请先检查结果。");
-            var data=MathTransfer.ClipboardData(s,mathType);
+            try {var data=MathTransfer.ClipboardData(s,mathType);
 #if TESTS
             TestBuffer=data;
 #else
             Clipboard.SetDataObject(data,true);
 #endif
+            }catch(Exception ex){lastFailure=DateTime.Now.ToString("HH:mm:ss")+" "+(MathTransfer.IsMathML(s)?"MathML ":"文本 ")+FailureCode(ex)+" · "+Holder();throw;}
         }
 
         void CopyFormula(Shot row,bool wrapped=false)
@@ -221,7 +222,7 @@ namespace MathSnap
                         WriteText(tex,output==0);
                         message=Copied(output);
                     }
-                    catch(Exception){warn=true;message="剪贴板忙，请从最近记录复制公式。";}
+                    catch(Exception){warn=true;message="识别成功，复制失败。请到软件设置 → 环境检测 → 剪贴板自检。";}
                 }
             }
             catch(OperationCanceledException)

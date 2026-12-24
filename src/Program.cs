@@ -10,7 +10,7 @@ using System.Runtime.Versioning;
 [assembly:TargetFramework(".NETFramework,Version=v4.8")]
 [assembly:AssemblyTitle("MathSnap · 公式快截")]
 [assembly:AssemblyDescription("MathSnap 公式识别工具")]
-[assembly:AssemblyVersion("1.1.1.0")]
+[assembly:AssemblyVersion("1.1.2.0")]
 [assembly:AssemblyProduct("MathSnap")]
 
 namespace MathSnap

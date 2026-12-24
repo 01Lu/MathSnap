@@ -122,7 +122,7 @@ namespace MathSnap
                 WriteText(OutputText(row.Latex,settings.Format),settings.Format==0);
                 Notice(Copied(settings.Format));
             }catch(FormatException ex){Notice(ex.Message,true);}
-            catch(Exception){Notice("剪贴板忙，请稍后重试。",true);}
+            catch(Exception){Notice("复制失败，请到环境检测运行剪贴板自检。",true);}
         }
         bool ChangeSetting(Action<Preferences> change,bool repaint=true)
         {

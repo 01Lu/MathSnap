@@ -1,4 +1,10 @@
-# 安装、使用与常见问题 · [English](#english)
+﻿# 安装、使用与常见问题 · [English](#english)
+
+## v1.1.2
+
+新增「软件设置 → 环境检测 → 剪贴板自检」。确认后会覆盖剪贴板，离线检查普通文本、TeX 和 MathML 写入与回读。遇到复制异常请在退出前保存报告，分享前检查进程名。侧栏新增自愿赞赏入口，点击可放大支付宝收款码。赞赏不影响功能。
+
+Run the offline clipboard test in Settings → Environment Check. After confirmation it replaces clipboard contents to test text, TeX and MathML. Save the report before exiting and check process names before sharing. The optional Alipay support card expands on click. No payment is required to use the features.
 
 ## v1.1.1
 
@@ -10,7 +16,7 @@ Move or resize the selection before confirming with Enter. Press Esc to cancel. 
 
 ## 安装
 
-在 [发行页](https://github.com/01Lu/MathSnap/releases/latest) 下载便携 ZIP 或安装程序，选择有写入权限的目录。也可下载 SHA256.txt，使用 PowerShell 的 `Get-FileHash -Algorithm SHA256 -LiteralPath '.\MathSnap-v1.1.1-Portable.zip'` 与对应文件的摘要比对。程序未签名。安装器在所选父目录下新建 MathSnap，拒绝覆盖已有目录。升级前退出并备份，保留 Data、Backup 和截图。
+在 [发行页](https://github.com/01Lu/MathSnap/releases/latest) 下载便携 ZIP 或安装程序，选择有写入权限的目录。也可下载 SHA256.txt，使用 PowerShell 的 `Get-FileHash -Algorithm SHA256 -LiteralPath '.\MathSnap-v1.1.2-Portable.zip'` 与对应文件的摘要比对。程序未签名。安装器在所选父目录下新建 MathSnap，拒绝覆盖已有目录。升级前退出并备份，保留 Data、Backup 和截图。
 
 ## 识别
 

@@ -148,6 +148,7 @@
      <Viewbox Grid.Row="1" IsHitTestVisible="False" Stretch="Fill" MaxHeight="152" Margin="0,6,0,6">
       <Canvas x:Name="Wave" Width="196" Height="140" ClipToBounds="True"/>
      </Viewbox>
+     <Grid Grid.Row="1" x:Name="SupportHost" ClipToBounds="True" Margin="14,4"/>
     </Grid>
    </DockPanel>
   </Border>

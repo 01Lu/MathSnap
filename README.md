@@ -1,6 +1,6 @@
-![MathSnap](docs/images/banner.svg)
+﻿![MathSnap](docs/images/banner.svg)
 
-<p align="center"><b>Windows x64　 ·　 v1.1.1　 ·　 C# / WPF　 ·　 Source available</b></p>
+<p align="center"><b>Windows x64　 ·　 v1.1.2　 ·　 C# / WPF　 ·　 Source available</b></p>
 
 **简体中文** · [English](README_EN.md)　｜　[下载最新版](https://github.com/01Lu/MathSnap/releases/latest)　｜　[使用指南](docs/guide.md)　｜　[反馈与商业授权](https://github.com/01Lu/MathSnap/issues)
 
@@ -12,6 +12,8 @@
 
 
 框选后可移动或拖动八个控制点，确认或按 Enter 才提交，Esc 取消。改进了中文分段、上下标和粗体粘贴。校对时可选中符号加粗。分段大括号显示异常时，在「软件设置 → 环境检测」选择样本 51，切换分段括号 A/B 后重新复制。
+
+新增「软件设置 → 环境检测 → 剪贴板自检」。确认后会覆盖剪贴板，离线检查普通文本、TeX 和 MathML 写入与回读。遇到复制异常请在退出前保存报告，分享前检查进程名。侧栏新增自愿赞赏入口，点击可放大支付宝收款码。赞赏不影响功能。
 
 ## 第一次使用
 

@@ -1,4 +1,10 @@
-# 更新日志 · Changelog
+﻿# 更新日志 · Changelog
+
+## v1.1.2
+
+新增「软件设置 → 环境检测 → 剪贴板自检」。确认后会覆盖剪贴板，离线检查普通文本、TeX 和 MathML 写入与回读。遇到复制异常请在退出前保存报告，分享前检查进程名。侧栏新增自愿赞赏入口，点击可放大支付宝收款码。赞赏不影响功能。
+
+Run the offline clipboard test in Settings → Environment Check. After confirmation it replaces clipboard contents to test text, TeX and MathML. Save the report before exiting and check process names before sharing. The optional Alipay support card expands on click. No payment is required to use the features.
 
 ## v1.1.1
 

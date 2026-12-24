@@ -126,6 +126,7 @@ namespace MathSnap
             nav.Children.Clear();bottom.Children.Clear();body.Children.Clear();header.Children.Clear();
             var wave=Find<Canvas>("Wave");
             if(wave.Children.Count==0){
+                InstallSupport();
                 var lines=new StreamGeometry();
                 using(var ctx=lines.Open()){
                     for(int j=0;j<24;j++){
@@ -151,7 +152,7 @@ namespace MathSnap
             bottom.Children.Add(divider);
             var dot=new Border{Width=7,Height=7,CornerRadius=new CornerRadius(4),Background=Paint(Blue)};
             quit.Padding=new Thickness(5,6,3,6);quit.Foreground=Paint("#344B71");
-            var section=Pair(Row(dot,Space(6),Text("v1.1.1 正式版",12,"#526B91")),quit);
+            var section=Pair(Row(dot,Space(6),Text("v1.1.2 正式版",12,"#526B91")),quit);
             section.Margin=new Thickness(3,0,0,0);bottom.Children.Add(section);
             UIElement extra=null;
             if(pending!=null)ProgressRow();
@@ -161,7 +162,7 @@ namespace MathSnap
                 case 1:case 2:extra=Btn("截图识别",delegate{RunAction(0);},Glyphs[0],"primary");Gallery(false);break;
                 case 3:extra=settingsTab==1?(UIElement)Btn("恢复默认",delegate{StopRecord();draft=Hotkeys.Defaults;Draw();Notice("点击「保存快捷键」后生效。");}):Pill("自动保存");SettingsView();break;
                 case 7:extra=Btn("统计设置",delegate{Go(3);settingsTab=2;Draw();},Glyphs[3],"flat");Stats();break;
-                case 4:extra=Pill("MathSnap 1.1.1 正式版");Help();break;
+                case 4:extra=Pill("MathSnap 1.1.2 正式版");Help();break;
                 case 6:extra=Btn("添加模型",delegate{EditProfile(-1);},"\uE710","primary");Models();break;
                 case 5:extra=Btn("返回",delegate{Go(returnPage);}, "\uE72B","flat");FormulaView(current);break;
             }
@@ -297,3 +298,4 @@ namespace MathSnap
         }
     }
 }
+

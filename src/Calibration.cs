@@ -55,7 +55,7 @@ namespace MathSnap
             bool ready=true;try{Profiles.Validate(profiles.Current);}catch{ready=false;}
             var info=Pair(Text("程序已启动   ·   全局快捷键 "+activeKeys+" / 4",14,activeKeys==4?"#127861":"#A95321",true),
                 Btn("快捷键设置",OpenKeys,null,"link"));
-            body.Children.Add(info);
+            body.Children.Add(info);DiagnosticPanel();
             var picker=Pair(Text("1   离线验证 MathType 粘贴",16,Ink,true),SamplePicker());
             picker.Margin=new Thickness(0,10,0,10);body.Children.Add(picker);
             var item=Bench.All[benchIndex];

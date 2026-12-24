@@ -42,13 +42,13 @@ class Setup
             }
             Application.EnableVisualStyles();
             using(var picker=new FolderBrowserDialog()){
-                picker.Description="MathSnap 1.1.1 · 请选择可写的父目录。将在其中新建 MathSnap 文件夹，已有文件不会被覆盖。";
+                picker.Description="MathSnap 1.1.2 · 请选择可写的父目录。将在其中新建 MathSnap 文件夹，已有文件不会被覆盖。";
                 picker.SelectedPath=folder;
                 if(picker.ShowDialog()!=DialogResult.OK)return 0;
                 folder=Path.Combine(picker.SelectedPath,"MathSnap");
                 Install(folder);
             }
-            MessageBox.Show("安装完成。请双击以下程序启动：\n"+Path.Combine(folder,"MathSnap.exe")+"\n\n本地安装，不修改系统设置。","MathSnap 1.1.1");
+            MessageBox.Show("安装完成。请双击以下程序启动：\n"+Path.Combine(folder,"MathSnap.exe")+"\n\n本地安装，不修改系统设置。","MathSnap 1.1.2");
             return 0;
         }catch(Exception e){if(!test)MessageBox.Show(e.Message,"安装未完成");return 1;}
     }

@@ -10,7 +10,7 @@ try {
     $csc=Join-Path $fx 'csc.exe'
     $opts=@('/nologo','/noconfig','/optimize+','/platform:x64','/codepage:65001','/langversion:5',
         '/win32manifest:src\app.manifest','/win32icon:assets\MathSnap.ico',
-        '/resource:assets\MathSnap.ico,icon','/resource:assets\surface.png,surface','/resource:src\Main.xaml,window')
+        '/resource:assets\support.jpg,support','/resource:assets\MathSnap.ico,icon','/resource:assets\surface.png,surface','/resource:src\Main.xaml,window')
     foreach ($lib in 'System','System.Core','System.Net.Http','System.Web.Extensions','System.Security','System.Xml','System.Xaml','System.Drawing','System.Windows.Forms','WPF\WindowsBase','WPF\PresentationCore','WPF\PresentationFramework') {
         $opts+="/reference:$fx\$lib.dll"
     }

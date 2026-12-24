@@ -108,7 +108,7 @@ namespace MathSnap
             Window.Show();
 #if !TESTS
             if(!File.Exists(Path.Combine(Program.Data,"welcome.done"))){
-                if(Ask("欢迎使用 MathSnap 1.1.1","先试用离线公式粘贴，再配置图片识别模型。\n\n要打开「环境检测」向导吗？可随时从软件设置重新打开。")){
+                if(Ask("欢迎使用 MathSnap 1.1.2 正式版","先试用离线公式粘贴，再配置图片识别模型。\n\n要打开「环境检测」向导吗？可随时从软件设置重新打开。")){
                     OpenCalibration();
                 }
                 try{using(File.Open(Path.Combine(Program.Data,"welcome.done"),FileMode.CreateNew,FileAccess.Write)){}}
@@ -391,3 +391,4 @@ namespace MathSnap
         }
     }
 }
+

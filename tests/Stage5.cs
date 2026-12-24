@@ -72,6 +72,9 @@ namespace MathSnap
                 index.AppendLine("|"+item.Name+"|[原图]("+id+".png)|[处理]("+id+"-opt.png)|"+((char)96)+t+((char)96)+"|待验收|");
             }
             TransferChecks.Run(check);
+            check(RunProbe().Split(new[]{"写入及回读通过"},StringSplitOptions.None).Length==4,"offline clipboard diagnostic");
+            check(!VerifyData(new DataObject(DataFormats.UnicodeText,"abc"),"abc",true),"missing MathML detected");
+            check(FailureCode(new Exception("secret")).IndexOf("secret")<0,"no sensitive exception message");
             Console.WriteLine("Enhanced samples "+changed+" / "+Bench.All.Length);
             File.WriteAllText(Path.Combine(folder,"样本索引.md"),index.ToString(),Encoding.UTF8);
             string path=Path.Combine(folder,"check.json"),issue;

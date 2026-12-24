@@ -7,8 +7,8 @@ try {
     $env:TEMP=$env:TMP=$build
     $out=Join-Path $PSScriptRoot 'dist'
     $null=New-Item -ItemType Directory -Force -Path $out
-    $setup=Join-Path $out 'MathSnap-v1.1.1-Setup.exe'
-    $zip=Join-Path $out 'MathSnap-v1.1.1-Portable.zip'
+    $setup=Join-Path $out 'MathSnap-v1.1.2-Setup.exe'
+    $zip=Join-Path $out 'MathSnap-v1.1.2-Portable.zip'
     if((Test-Path -LiteralPath $setup) -or (Test-Path -LiteralPath $zip)){throw '已有发行包，禁止覆盖。请先归档。'}
     if((Get-Content build/test-log.txt -Tail 1) -notmatch '^\d+ checks passed$'){throw '请先运行测试'}
     $csc=Join-Path $env:windir 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
